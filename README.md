@@ -1,18 +1,18 @@
-🛡️ IOC Threat Intel Enricher
+🛡️ Multi-Source SOC Threat Intel Enricher (v2.0)
 
-A lightweight, production-ready Python CLI tool built for L3 SOC Analysts to automate bulk enrichment of suspicious IP addresses using the VirusTotal v3 API. Eliminates repetitive manual lookups during incident triage and exports structured JSON reports.
+A production-ready Python CLI correlation engine built for L3 SOC Analysts to eliminate single-vendor bias during incident triage. Automatically queries VirusTotal v3, AbuseIPDB, and Shodan to correlate malware hits, abuse confidence scores, ISP metadata, and exposed open ports into a unified risk verdict.
 
-✨ Key Features
+✨ Why Multi-Source Correlation?
 
-• Bulk IOC Processing: Reads multiple IP addresses from a flat file (sample_iocs.txt) and enriches them sequentially.
-• Built-In Demo Mode: Runs out-of-the-box without an API key (DEMO_SIMULATION) for safe testing and CI verification.
-• Production Resilience: Handles HTTP 429 rate limits, network timeouts (10s), and request exceptions gracefully without crashing.
-• Zero Hardcoded Secrets: Reads VT_API_KEY securely from environment variables.
+Relying on a single threat intel feed leads to false positives or missed C2 infrastructure. This engine cross-correlates three distinct intelligence layers:
+1. VirusTotal v3: Malware & C2 detection consensus across 70+ security vendors + geolocation.
+2. AbuseIPDB: Real-time crowd-sourced brute-force/scanning confidence score (0–100%) + ISP attribution.
+3. Shodan: Attack surface context (open ports & exposed services) to distinguish benign scanners from malicious hosts.
 
 🚀 Quick Start
 
 
-1. Clone & Install Dependencies
+1. Clone & Install
 
 bash
 git clone https://github.com/jaswant-soc/ioc-threat-intel-enricher.git
@@ -20,30 +20,33 @@ cd ioc-threat-intel-enricher
 pip install -r requirements.txt
 Use code with caution.
 
-2. Run in Demo Mode (No API Key Required)
+2. Run in Zero-Config Demo Mode
 
 bash
 python enricher.py
 Use code with caution.
 
-3. Run with Live VirusTotal API Key
+3. Run with Live API Keys
 
 bash
-export VT_API_KEY="your_virustotal_api_key"
+export VT_API_KEY="your_vt_key"
+export ABUSE_API_KEY="your_abuseipdb_key"
+export SHODAN_API_KEY="your_shodan_key"
 python enricher.py -i sample_iocs.txt -o enriched_report.json
 Use code with caution.
 
-📊 Sample JSON Output
+📊 Sample Correlated Output
 
 json
 [
     {
         "ioc": "185.220.101.4",
-        "malicious": 3,
-        "suspicious": 1,
+        "verdict": "CRITICAL_BLOCK",
+        "vt_malicious": 4,
         "country": "RU",
-        "verdict": "HIGH_RISK",
-        "mode": "DEMO_SIMULATION"
+        "abuse_score": 88,
+        "isp": "Bulletproof Hosting Ltd",
+        "open_ports": [22, 80, 443, 8080]
     }
 ]
 Use code with caution.
